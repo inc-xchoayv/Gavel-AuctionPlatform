@@ -119,6 +119,15 @@ export function LotProvider({ children }) {
                 const exists = prev.some((l) => Number(l.id) === Number(created.id));
                 return exists ? prev : [created, ...prev];
               });
+            } else if (msg.type === "lot_updated" && msg.lot) {
+              const updated = normalizeLot(msg.lot);
+              setLots((prev) =>
+                prev.map((l) => (Number(l.id) === Number(updated.id) ? updated : l))
+              );
+            } else if (msg.type === "lot_deleted" && msg.lotId != null) {
+              const delId = Number(msg.lotId);
+              setLots((prev) => prev.filter((l) => Number(l.id) !== delId));
+              setRemindedLots((prev) => prev.filter((id) => Number(id) !== delId));
             }
           } catch {
             // ignore non-json
@@ -361,6 +370,42 @@ export function LotProvider({ children }) {
     return updatedLot;
   };
 
+  const updateLot = async (lotId, patch) => {
+    const numId = Number(lotId);
+    try {
+      const res = await fetch(`/api/lots/${numId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      if (res.ok) {
+        const updated = normalizeLot(await res.json());
+        setLots((prev) =>
+          prev.map((l) => (Number(l.id) === numId ? updated : l))
+        );
+        return updated;
+      }
+    } catch {
+      // Fallback to local update if backend unreachable
+    }
+    setLots((prev) =>
+      prev.map((l) => (Number(l.id) === numId ? normalizeLot({ ...l, ...patch }) : l))
+    );
+    return null;
+  };
+
+  const deleteLot = async (lotId) => {
+    const numId = Number(lotId);
+    try {
+      await fetch(`/api/lots/${numId}`, { method: "DELETE" });
+    } catch {
+      // Fallback to local delete if backend unreachable
+    }
+    setLots((prev) => prev.filter((l) => Number(l.id) !== numId));
+    setRemindedLots((prev) => prev.filter((id) => Number(id) !== numId));
+    return true;
+  };
+
   return (
     <LotContext.Provider
       value={{
@@ -368,6 +413,8 @@ export function LotProvider({ children }) {
         getLotById,
         addLot,
         placeBid,
+        updateLot,
+        deleteLot,
         remindedLots,
         toggleRemind,
         isReminded,

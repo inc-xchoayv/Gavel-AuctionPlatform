@@ -9,9 +9,16 @@ import usePageTitle from "../hooks/usePageTitle";
 export default function MyLots() {
   const { t } = useI18n();
   usePageTitle("title_my_lots");
-  const { session, user } = useAuth();
-  const { lots, remindedLots, toggleRemind } = useLots();
+  const { session, user, setFlash } = useAuth();
+  const { lots, remindedLots, toggleRemind, deleteLot } = useLots();
   const navigate = useNavigate();
+
+  const handleDeleteLot = async (e, lot) => {
+    e.stopPropagation();
+    if (!window.confirm(`Իսկապե՞ս ցանկանում եք ջնջել «${lot.title}» լոտը:`)) return;
+    await deleteLot(lot.id);
+    setFlash("Լոտը հաջողությամբ ջնջվեց:");
+  };
 
   const [activeTab, setActiveTab] = useState("all"); // "all" | "live" | "review" | "ended" | "remind"
 
@@ -199,7 +206,22 @@ export default function MyLots() {
                     <Link to={targetUrl} className="btn pri sm">
                       {t("lot_details_btn")}
                     </Link>
-                    {isRem && (
+                    {activeTab !== "remind" && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteLot(e, lot)}
+                        className="btn sm bad"
+                        title={t("btn_remove") || "Ջնջել"}
+                      >
+                        <svg className="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M3 6h18" />
+                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                        </svg>{" "}
+                        <span>{t("btn_remove") || "Ջնջել"}</span>
+                      </button>
+                    )}
+                    {isRem && activeTab === "remind" && (
                       <button
                         type="button"
                         onClick={(e) => {

@@ -427,6 +427,65 @@ async def place_bid(lot_id: int, body: PlaceBidRequest):
     return updated_lot
 
 
+@app.patch("/api/lots/{lot_id}")
+async def update_lot(lot_id: int, payload: dict[str, Any]):
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM lots WHERE id = ?", (lot_id,)).fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Լոտը չի գտնվել:")
+
+    field_map = {
+        "title": "title",
+        "status": "status",
+        "badge": "badge",
+        "endsIn": "ends_in",
+        "endsAt": "ends_at",
+        "description": "description",
+        "isHot": "is_hot",
+        "featured": "featured",
+    }
+
+    updates: list[str] = []
+    values: list[Any] = []
+    for js_key, db_col in field_map.items():
+        if js_key in payload:
+            val = payload[js_key]
+            if js_key in ("isHot", "featured"):
+                val = 1 if val else 0
+            updates.append(f"{db_col} = ?")
+            values.append(val)
+
+    if updates:
+        values.append(lot_id)
+        conn.execute(f"UPDATE lots SET {', '.join(updates)} WHERE id = ?", values)
+        conn.commit()
+
+    updated_row = conn.execute("SELECT * FROM lots WHERE id = ?", (lot_id,)).fetchone()
+    updated_lot = row_to_lot(updated_row, conn)
+    conn.close()
+
+    await manager.broadcast({"type": "lot_updated", "lot": updated_lot})
+    return updated_lot
+
+
+@app.delete("/api/lots/{lot_id}")
+async def delete_lot(lot_id: int):
+    conn = get_conn()
+    row = conn.execute("SELECT id FROM lots WHERE id = ?", (lot_id,)).fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Լոտը չի գտնվել:")
+
+    conn.execute("DELETE FROM bids WHERE lot_id = ?", (lot_id,))
+    conn.execute("DELETE FROM lots WHERE id = ?", (lot_id,))
+    conn.commit()
+    conn.close()
+
+    await manager.broadcast({"type": "lot_deleted", "lotId": lot_id})
+    return {"ok": True, "lotId": lot_id}
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
     await manager.connect(websocket)
