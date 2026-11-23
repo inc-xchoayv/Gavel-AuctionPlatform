@@ -317,10 +317,11 @@ export function LotProvider({ children }) {
           prev.map((l) => (Number(l.id) === numId ? updated : l))
         );
         return updated;
-      } else {
+      } else if (res.status >= 400 && res.status < 500) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.detail || "Խաղադրույքի սխալ:");
       }
+      // If 5xx (e.g. backend offline / proxy ECONNREFUSED), fall through to local fallback
     } catch (err) {
       if (err.message && !err.message.includes("fetch")) {
         throw err;
