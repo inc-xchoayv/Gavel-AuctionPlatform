@@ -344,3 +344,26 @@
   display: flex;
   gap: 12px;
 }
+
+@media (max-width: 640px) {
+  .wizard-steps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .step-item {
+    padding: 12px 8px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .wizard-body {
+    padding: 20px 16px;
+  }
+  .photo-previews {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .wizard-pane-nav {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
