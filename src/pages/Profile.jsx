@@ -290,6 +290,53 @@ export default function Profile({ initialTab = "info" }) {
     setFlash(t("prof_notif_saved") || "Ծանուցումների կարգավորումները պահպանվեցին:");
   };
 
+  // Telegram-style 2FA (Additional Cloud Password + Hint)
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(() =>
+    Boolean(session?.twoFactor?.enabled)
+  );
+  const [twoFactorHint, setTwoFactorHint] = useState(() => session?.twoFactor?.hint || "");
+  const [show2faForm, setShow2faForm] = useState(false);
+  const [twoFaForm, setTwoFaForm] = useState({ password: "", confirm: "", hint: "" });
+  const [twoFaError, setTwoFaError] = useState("");
+
+  useEffect(() => {
+    setTwoFactorEnabled(Boolean(session?.twoFactor?.enabled));
+    setTwoFactorHint(session?.twoFactor?.hint || "");
+  }, [session]);
+
+  const handleSave2fa = (e) => {
+    e.preventDefault();
+    setTwoFaError("");
+    if (twoFaForm.password.length < 6) {
+      setTwoFaError(t("prof_2fa_err_short"));
+      return;
+    }
+    if (twoFaForm.password !== twoFaForm.confirm) {
+      setTwoFaError(t("prof_2fa_err_mismatch"));
+      return;
+    }
+    const next2fa = {
+      enabled: true,
+      password: twoFaForm.password,
+      hint: twoFaForm.hint.trim(),
+      updatedAt: new Date().toISOString(),
+    };
+    setTwoFactorEnabled(true);
+    setTwoFactorHint(next2fa.hint);
+    updateProfile({ twoFactor: next2fa });
+    setTwoFaForm({ password: "", confirm: "", hint: "" });
+    setShow2faForm(false);
+    setFlash(t("prof_2fa_saved_toast"));
+  };
+
+  const handleDisable2fa = () => {
+    setTwoFactorEnabled(false);
+    setTwoFactorHint("");
+    setShow2faForm(false);
+    updateProfile({ twoFactor: { enabled: false, password: "", hint: "" } });
+    setFlash(t("prof_2fa_disabled_toast"));
+  };
+
   useEffect(() => {
     if (urlTab && urlTab !== activeTab) {
       setActiveTab(urlTab);
@@ -679,16 +726,104 @@ export default function Profile({ initialTab = "info" }) {
                     </svg>
                     <span>{t("prof_2fa_title")}</span>
                   </div>
-                  <p className="security-card-desc">{t("prof_2fa_desc")}</p>
+                  <p className="security-card-desc">{t("prof_2fa_cloud_desc")}</p>
                   <div className="session-item">
                     <div>
-                      <div className="session-title">{t("prof_2fa_sms")}</div>
+                      <div className="session-title">{t("prof_2fa_cloud_title")}</div>
                       <div className="session-meta">
-                        Միացված է համարին՝ {session?.phone || "+374 94 552234"}
+                        {twoFactorEnabled
+                          ? `${t("prof_2fa_cloud_enabled_sub")}${twoFactorHint ? ` · ${t("prof_2fa_hint_lbl").split(" (")[0]}՝ ${twoFactorHint}` : ""}`
+                          : t("prof_2fa_cloud_disabled_sub")}
                       </div>
                     </div>
-                    <span className="chip ok">{t("prof_enabled")}</span>
+                    <div className="twofa-status-actions">
+                      <span className={`chip ${twoFactorEnabled ? "ok" : ""}`}>
+                        {twoFactorEnabled ? t("prof_enabled") : t("prof_2fa_disabled")}
+                      </span>
+                      {!show2faForm && (
+                        <button
+                          type="button"
+                          className="btn sm pri"
+                          onClick={() => {
+                            setTwoFaError("");
+                            setShow2faForm(true);
+                          }}
+                        >
+                          {twoFactorEnabled ? t("prof_2fa_change_btn") : t("prof_2fa_setup_btn")}
+                        </button>
+                      )}
+                      {twoFactorEnabled && !show2faForm && (
+                        <button
+                          type="button"
+                          className="btn sm bad"
+                          onClick={handleDisable2fa}
+                        >
+                          {t("prof_2fa_disable_btn")}
+                        </button>
+                      )}
+                    </div>
                   </div>
+
+                  {show2faForm && (
+                    <form className="twofa-setup-form" onSubmit={handleSave2fa} noValidate>
+                      {twoFaError && <div className="form-alert">{twoFaError}</div>}
+                      <div className="grid grid-2">
+                        <div className="form-group">
+                          <label className="form-label">{t("prof_2fa_pass_lbl")}</label>
+                          <input
+                            type="password"
+                            className="form-input"
+                            placeholder={t("prof_2fa_pass_ph")}
+                            value={twoFaForm.password}
+                            onChange={(e) =>
+                              setTwoFaForm((prev) => ({ ...prev, password: e.target.value }))
+                            }
+                            required
+                          />
+                        </div>
+                        <div className="form-group">
+                          <label className="form-label">{t("prof_2fa_confirm_lbl")}</label>
+                          <input
+                            type="password"
+                            className="form-input"
+                            placeholder={t("prof_2fa_confirm_ph")}
+                            value={twoFaForm.confirm}
+                            onChange={(e) =>
+                              setTwoFaForm((prev) => ({ ...prev, confirm: e.target.value }))
+                            }
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">{t("prof_2fa_hint_lbl")}</label>
+                        <input
+                          type="text"
+                          className="form-input"
+                          placeholder={t("prof_2fa_hint_ph")}
+                          value={twoFaForm.hint}
+                          onChange={(e) =>
+                            setTwoFaForm((prev) => ({ ...prev, hint: e.target.value }))
+                          }
+                        />
+                      </div>
+                      <div className="topup-actions-row">
+                        <button type="submit" className="btn pri sm">
+                          {t("prof_2fa_save_btn")}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn sm"
+                          onClick={() => {
+                            setShow2faForm(false);
+                            setTwoFaError("");
+                          }}
+                        >
+                          {t("prof_topup_cancel_btn")}
+                        </button>
+                      </div>
+                    </form>
+                  )}
                 </div>
 
                 <div className="security-group-card">

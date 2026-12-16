@@ -7,13 +7,6 @@ import usePageTitle from "../hooks/usePageTitle";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-// Դեմո հաշիվներ դասախոսի համար
-const DEMOS = [
-  { email: "garik@example.com", pass: "garik123", key: "demo_user", icon: <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></> },
-  { email: "admin@gavel.am", pass: "admin123", key: "demo_admin", icon: <><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></> },
-  { email: "mariam@example.com", pass: "mariam123", key: "demo_blocked", icon: <><circle cx="12" cy="12" r="10" /><path d="m4.9 4.9 14.2 14.2" /></> },
-];
-
 export default function Login() {
   const { t } = useI18n();
   const { login, setFlash } = useAuth();
@@ -52,11 +45,6 @@ export default function Login() {
   function handleSubmit(event) {
     event.preventDefault();
     attemptLogin(form.email, form.password);
-  }
-
-  function handleDemo(demo) {
-    setForm({ email: demo.email, password: demo.pass });
-    attemptLogin(demo.email, demo.pass);
   }
 
   return (
@@ -111,16 +99,6 @@ export default function Login() {
           <p className="auth-footer-prompt">
             <span>{t("login_no_account")}</span> <Link to="/register">{t("login_register_now")}</Link>
           </p>
-
-          <div className="demo-login-box">
-            <span className="demo-login-title">{t("demo_title")}</span>
-            {DEMOS.map((demo) => (
-              <button key={demo.email} type="button" className="demo-pill-btn" onClick={() => handleDemo(demo)}>
-                <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">{demo.icon}</svg>{" "}
-                <span>{t(demo.key)}</span>
-              </button>
-            ))}
-          </div>
         </div>
       </div>
     </main>

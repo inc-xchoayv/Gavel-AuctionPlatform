@@ -1299,6 +1299,19 @@
   flex-wrap: wrap;
 }
 
+/* Telegram-style 2FA Cloud Password */
+.twofa-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.twofa-setup-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-light);
+}
+
 @media (max-width: 850px) {
   .public-profile-kpis,
   .profile-activity-grid {
@@ -1307,5 +1320,12 @@
   .public-profile-left {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .twofa-status-actions {
+    width: 100%;
+  }
+  .twofa-status-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }
