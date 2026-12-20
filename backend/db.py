@@ -11,8 +11,8 @@ BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent
 DB_PATH = BASE_DIR / "gavel.db"
 UPLOADS_DIR = BASE_DIR / "uploads"
-SEED_USERS_PATH = PROJECT_ROOT / "src" / "data" / "users.json"
-SEED_LOTS_PATH = PROJECT_ROOT / "src" / "data" / "lots.json"
+SEED_USERS_PATH = PROJECT_ROOT / "source" / "data" / "users.json"
+SEED_LOTS_PATH = PROJECT_ROOT / "source" / "data" / "lots.json"
 
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 

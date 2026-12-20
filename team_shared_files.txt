@@ -22,57 +22,57 @@ GAVEL AUCTION PLATFORM — ԸՆԴՀԱՆՈՒՐ ՖԱՅԼԵՐ, ՈՐՈՆՔ ՊԵՏՔ 
 
 2. ՄՈՒՏՔԻ ԿԵՏ, ԵՐԹՈՒՂԻՆԵՐ (ROUTING) ԵՎ ԿԱՌՈՒՑՎԱԾՔ
 --------------------------------------------------------------------------------
-- src/main.jsx
+- source/main.jsx
   React-ի մուտքի կետը։ Միացնում է BrowserRouter-ը, I18nProvider-ը,
   AuthProvider-ը, LotProvider-ը, գլոբալ CSS-ը և նկարում է <App />-ը #root-ի մեջ։
 
-- src/App.jsx
+- source/App.jsx
   Բոլոր URL երթուղիները (/, /auctions, /auction-detail, /profile,
   /admin-dashboard և այլն)։ Այստեղ է որոշվում, թե որ հասցեն որ էջն է բացում
   և ով ունի մուտքի իրավունք։
 
-- src/components/Layout.jsx
+- source/components/Layout.jsx
   Կայքի ընդհանուր շրջանակը. վերևում Header, մեջտեղում ընթացիկ էջը (<Outlet />),
   ներքևում Footer և ChatWidget։
 
-- src/auth/RouteGuards.jsx
+- source/auth/RouteGuards.jsx
   Էջերի պաշտպանությունը (ProtectedRoute՝ միայն user կամ admin,
   GuestOnlyRoute՝ միայն չմուտքագրվածների համար)։
 
 
 3. ԳԼՈԲԱԼ ՏՎՅԱԼՆԵՐ ԵՎ ՎԻՃԱԿ (CONTEXTS & HOOKS)
 --------------------------------------------------------------------------------
-- src/auth/AuthContext.jsx
+- source/auth/AuthContext.jsx
   Մուտք գործած օգտատիրոջ տվյալները (user, login, register, logout,
   updateProfile, դերերը՝ user / admin)։
 
-- src/context/LotContext.jsx
+- source/context/LotContext.jsx
   Բոլոր լոտերի ցանկը, ավելացումը, ջնջումը, խաղադրույքների (bid) թարմացումը
   և պահպանումը։
 
-- src/i18n/I18nContext.jsx
+- source/i18n/I18nContext.jsx
   Բազմալեզու համակարգը (t("...") ֆունկցիան և լեզվի փոխարկումը hy / en / ru)։
 
-- src/hooks/usePageTitle.js
+- source/hooks/usePageTitle.js
   Փոխում է բրաուզերի tab-ի վերնագիրը ամեն էջում։
 
 
 4. ԳԼՈԲԱԼ ՈՃԵՐ, ԹԱՐԳՄԱՆՈՒԹՅՈՒՆՆԵՐ ԵՎ ՍԿԶԲՆԱԿԱՆ ՏՎՅԱԼՆԵՐ
 --------------------------------------------------------------------------------
-- src/styles/common.css
+- source/styles/common.css
   Կայքի բոլոր հիմնական գույները (:root CSS փոփոխականներ), տառատեսակները,
   կոճակների (.btn, .btn-primary, .btn-outline) և քարտերի ընդհանուր ոճերը։
 
 - Թարգմանությունների ֆայլեր (եթե դասախոսն ասի փոխել որևէ կոճակի տեքստ,
   շատ տեքստեր գալիս են այստեղից).
-  * src/data/lang/hy.json  — Հայերեն տեքստեր
-  * src/data/lang/en.json  — Անգլերեն տեքստեր
-  * src/data/lang/ru.json  — Ռուսերեն տեքստեր
+  * source/data/lang/hy.json  — Հայերեն տեքստեր
+  * source/data/lang/en.json  — Անգլերեն տեքստեր
+  * source/data/lang/ru.json  — Ռուսերեն տեքստեր
 
 - Սկզբնական (seed) տվյալներ.
-  * src/data/lots.json        — Սկզբնական լոտերը
-  * src/data/categories.json  — Կատեգորիաների ցանկը
-  * src/data/users.json       — Թեստային օգտատերերը (ներառյալ ադմինը)
+  * source/data/lots.json        — Սկզբնական լոտերը
+  * source/data/categories.json  — Կատեգորիաների ցանկը
+  * source/data/users.json       — Թեստային օգտատերերը (ներառյալ ադմինը)
 
 
 5. ԱՐԱԳ ՀՈՒՇՈՒՄ ՊԱՇՏՊԱՆՈՒԹՅԱՆ ԺԱՄԱՆԱԿ
@@ -80,14 +80,14 @@ GAVEL AUCTION PLATFORM — ԸՆԴՀԱՆՈՒՐ ՖԱՅԼԵՐ, ՈՐՈՆՔ ՊԵՏՔ 
 Եթե դասախոսն ասի՝
 
 - «Փոխիր կոճակի գույնը ամբողջ կայքում»
-  -> src/styles/common.css (:root կամ .btn-primary)
+  -> source/styles/common.css (:root կամ .btn-primary)
 
 - «Փոխիր կոճակի տեքստը»
   -> սկզբում նայեք ձեր էջի .jsx-ում՝ գրված է t("..."), թե ուղիղ տեքստ։
-     Եթե t("...") է, փոխեք src/data/lang/hy.json, en.json, ru.json ֆայլերում։
+     Եթե t("...") է, փոխեք source/data/lang/hy.json, en.json, ru.json ֆայլերում։
 
 - «Ավելացրու կամ փոխիր էջի հասցեն (URL)»
-  -> src/App.jsx
+  -> source/App.jsx
 
 - «Փոխիր կայքի favicon-ը կամ tab-ի անունը»
-  -> index.html / src/hooks/usePageTitle.js
+  -> index.html / source/hooks/usePageTitle.js
